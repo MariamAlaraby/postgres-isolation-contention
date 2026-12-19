@@ -13,9 +13,15 @@ Set-Location (Join-Path $PSScriptRoot "..")
 
 & "$bin\pg_isready.exe" -h 127.0.0.1 -p 55432 | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    # Start-Process keeps the server from holding on to this console.
-    Start-Process "$bin\pg_ctl.exe" -WindowStyle Hidden -Wait -ArgumentList `
-        "-D `"$data`" -l `"$Tools\pg.log`" -w start"
+    # No -Wait here: it would also wait for the server process itself.
+    Start-Process "$bin\pg_ctl.exe" -WindowStyle Hidden -ArgumentList `
+        "-D `"$data`" -l `"$Tools\pg.log`" start"
+    $deadline = (Get-Date).AddSeconds(60)
+    do {
+        Start-Sleep -Milliseconds 300
+        & "$bin\pg_isready.exe" -h 127.0.0.1 -p 55432 | Out-Null
+    } while ($LASTEXITCODE -ne 0 -and (Get-Date) -lt $deadline)
+    if ($LASTEXITCODE -ne 0) { Write-Error "PostgreSQL did not start, see $Tools\pg.log"; exit 1 }
 }
 
 & $py -m pytest -q
