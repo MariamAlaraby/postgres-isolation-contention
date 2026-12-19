@@ -1,0 +1,10 @@
+anomaly,isolation,occurred,commits_of_2
+lost_update,RC,True,2
+lost_update,RR,False,1
+lost_update,SER,False,1
+non_repeatable_read,RC,True,2
+non_repeatable_read,RR,False,2
+non_repeatable_read,SER,False,2
+write_skew,RC,True,2
+write_skew,RR,True,2
+write_skew,SER,False,1

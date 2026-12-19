@@ -1,0 +1,6 @@
+psycopg2-binary>=2.9
+numpy
+pandas
+scipy
+matplotlib
+pytest
