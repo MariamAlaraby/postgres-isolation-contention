@@ -1,0 +1,11 @@
+generator,method,rep,position,ac_power,throughput,commits,failed_transactions,serialization_failures,deadlock_failures,retries,abort_rate,lat_mean_all,lat_mean,lat_p50,lat_p95,lat_p99,lat_max,aborts_ww,aborts_rw,aborts_unknown,orders,lost_updates,oversold,negative_products,audit_ok,cpu_pct,cpu_perf_pct,free_mb,disk_queue,abort_messages
+pgbench,SER+split+naive,0,0,True,4048.759057,114982,0,0,0,91099,44.20543378574444,24.699,,,,,,,,,114982,0,0,0,True,99.96,79.71,7351.5,0.75,
+pgbench,SER+naive,0,1,True,1340.876358,38191,0,0,0,149060,79.60438128501316,74.578,,,,,,,,,38191,0,0,0,True,99.81,81.12,7402.62,1.38,
+pgbench,SER+naive,1,0,True,1280.207743,36673,0,0,0,151089,80.46835887985854,78.112,,,,,,,,,36673,0,0,0,True,99.46,81.64,7483.0,3.29,
+pgbench,SER+split+naive,1,1,True,4486.17363,128378,0,0,0,110259,46.203648218842844,22.291,,,,,,,,,128378,0,0,0,True,99.86,83.24,7510.88,2.0,
+pgbench,SER+split+naive,2,0,True,4550.656634,130250,0,0,0,112317,46.30349552907032,21.975,,,,,,,,,130250,0,0,0,True,99.9,82.62,7522.57,1.14,
+pgbench,SER+naive,2,1,True,1324.47074,37917,0,0,0,140066,78.69627998179601,75.502,,,,,,,,,37917,0,0,0,True,99.5,81.12,7544.25,4.5,
+pgbench,SER+naive,3,0,True,1312.693372,37465,0,0,0,161555,81.17525876796302,76.179,,,,,,,,,37465,0,0,0,True,99.18,82.35,7623.38,3.88,
+pgbench,SER+split+naive,3,1,True,4601.310373,131869,0,0,0,112440,46.02368312260293,21.733,,,,,,,,,131869,0,0,0,True,99.81,83.01,7725.88,1.38,
+pgbench,SER+naive,4,0,True,1318.165371,37824,0,0,0,181179,82.72900371227792,75.863,,,,,,,,,37824,0,0,0,True,98.92,82.41,7744.25,2.12,
+pgbench,SER+split+naive,4,1,True,4601.280118,131913,0,0,0,114107,46.38118852125844,21.733,,,,,,,,,131913,0,0,0,True,99.75,83.26,7761.5,1.38,

@@ -4,15 +4,19 @@ Clients are threads of a ThreadPoolExecutor. They are spread over a few worker
 processes so that the Python GIL does not become the measured bottleneck.
 """
 import itertools
+import json
 import multiprocessing as mp
 import random
+import re
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from . import db
-from .txn import COMMITTED, DEADLOCK, FAILED, RW, SOLD_OUT, WW, run_request
+from .txn import (COMMITTED, DEADLOCK, FAILED, RW, SOLD_OUT, UNKNOWN, WW,
+                  abort_cause, run_request)
 
 DEFAULTS = dict(
     isolation="SER", mode="rmw", retry="none", buckets=1, threads=50,
@@ -35,11 +39,15 @@ def make_spec(**kw):
 def _client(wid, spec, conn, t0, t_end, quota):
     rng = random.Random(spec["seed"] * 100_003 + wid)
     cur = conn.cursor()
-    done, aborts = [], []
+    done, aborts, messages = [], [], Counter()
     now = time.perf_counter
 
-    def on_abort(cause):
-        aborts.append((now(), cause))
+    def on_abort(exc):
+        aborts.append((now(), abort_cause(exc)))
+        d = exc.diag  # original evidence, kept next to the classification
+        text = " | ".join(x for x in (d.sqlstate, d.message_primary,
+                                      d.message_detail) if x)
+        messages[re.sub(r"pivot \d+", "pivot <xid>", text)] += 1
 
     time.sleep(max(0.0, t0 - now()))
     while True:
@@ -52,7 +60,7 @@ def _client(wid, spec, conn, t0, t_end, quota):
         outcome, attempts = run_request(conn, cur, rng, spec, wid, on_abort)
         end = now()
         done.append((end, end - start, outcome, attempts))
-    return done, aborts
+    return done, aborts, messages
 
 
 def _worker(pipe, index):
@@ -75,9 +83,10 @@ def _worker(pipe, index):
                         for w, c in zip(wids, conns)]
                 res = [f.result() for f in futs]
             cpu = time.process_time() - cpu
-            done = np.array([r for d, _ in res for r in d]).reshape(-1, 4)
-            aborts = np.array([r for _, a in res for r in a]).reshape(-1, 2)
-            pipe.send((done, aborts, cpu))
+            done = np.array([r for d, _, _ in res for r in d]).reshape(-1, 4)
+            aborts = np.array([r for _, a, _ in res for r in a]).reshape(-1, 2)
+            messages = sum((m for _, _, m in res), Counter())
+            pipe.send((done, aborts, cpu, messages))
         except Exception as exc:  # report to the parent instead of hanging it
             pipe.send(exc)
         finally:
@@ -142,6 +151,8 @@ class Bench:
         row["client_cpu_max"] = max(x[2] for x in parts) / (
             (done[:, 0].max() - t0) if len(done) else 1)
         row.update(db.audit(self.admin, spec["hot_stock"], spec["cold_stock"]))
+        row["abort_messages"] = json.dumps(
+            dict(sum((x[3] for x in parts), Counter()).most_common()))
         row["acked_commits"] = int((done[:, 2] == COMMITTED).sum())
         with self.admin.cursor() as cur:
             cur.execute("SELECT pg_stat_force_next_flush()")
@@ -178,6 +189,7 @@ def summarize(spec, done, aborts, t0):
         aborts_ww=int((a[:, 1] == WW).sum()),
         aborts_rw=int((a[:, 1] == RW).sum()),
         aborts_deadlock=int((a[:, 1] == DEADLOCK).sum()),
+        aborts_unknown=int((a[:, 1] == UNKNOWN).sum()),
         failed_requests=failed,
         failed_pct=100 * failed / len(d) if len(d) else 0.0,
         sold_out=sold_out,

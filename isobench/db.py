@@ -19,8 +19,8 @@ ISOLATION = {
 }
 
 N_PRODUCTS = 10_000
-# Hot ids are spread over the key space, so that different hot products do not
-# share a heap page or an index leaf page by construction.
+# Hot ids are spread over the key space. tests/test_isobench.py checks with
+# pageinspect that different hot products sit on different index leaf pages.
 HOT_IDS = (1001, 3001, 5001, 7001, 9001)
 
 SCHEMA = """

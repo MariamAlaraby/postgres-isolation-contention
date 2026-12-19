@@ -104,10 +104,12 @@ def main():
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--quick", action="store_true",
                     help="2-minute smoke run, written to results/quick.csv")
+    ap.add_argument("--out", default="runs.csv",
+                    help="file in results/ that receives the runs")
     args = ap.parse_args()
 
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / ("quick.csv" if args.quick else "runs.csv")
+    out = RESULTS / ("quick.csv" if args.quick else args.out)
     if args.quick:
         out.unlink(missing_ok=True)
         jobs = [(e, m, kw, 0) for e, m, kw in plan()
@@ -124,10 +126,12 @@ def main():
             random.Random(2000 + rep).shuffle(block)
             jobs += block
 
-    finished = set()
+    finished, header = set(), None
     if out.exists():
         with open(out, newline="") as f:
-            finished = {r["key"] for r in csv.DictReader(f)}
+            reader = csv.DictReader(f)
+            finished = {r["key"] for r in reader}
+            header = reader.fieldnames
     jobs = [j for j in jobs if key(*j) not in finished]
     print(f"{len(finished)} runs done, {len(jobs)} to go", flush=True)
 
@@ -144,6 +148,9 @@ def main():
                 row.update(bench.run(seed=rep + 1, **kw, **extra))
                 if row["orders"] != row["acked_commits"]:
                     raise RuntimeError(f"audit mismatch: {row}")
+                if header and header != list(row):
+                    raise SystemExit(f"{out} was written by an older version; "
+                                     "use --out for a new file")
                 if writer is None:
                     writer = csv.DictWriter(f, row)
                     if f.tell() == 0:

@@ -1,0 +1,327 @@
+generator,method,rep,state,wait,mean_sessions
+pgbench,SER,0,active,LWLock:BufferContent,30.49
+pgbench,SER,0,active,Lock:tuple,25.73
+pgbench,SER,0,idle,Client:ClientRead,12.12
+pgbench,SER,0,idle in transaction,Client:ClientRead,5.76
+pgbench,SER,0,idle in transaction (aborted),Client:ClientRead,3.64
+pgbench,SER,0,active,Client:ClientRead,2.98
+pgbench,SER,0,active,running,2.85
+pgbench,SER,0,active,LWLock:SerializableXactHash,2.84
+pgbench,SER,0,active,Lock:transactionid,1.15
+pgbench,SER,0,idle in transaction,running,1.15
+pgbench,SER,0,active,LWLock:WALWrite,0.98
+pgbench,SER,0,active,LWLock:SerializableFinishedList,0.7
+pgbench,SER,0,idle in transaction,LWLock:SerializableXactHash,0.58
+pgbench,SER,0,idle,running,0.32
+pgbench,SER,0,idle in transaction,Lock:tuple,0.23
+pgbench,SER,0,active,IO:WALWrite,0.22
+pgbench,SER,0,idle in transaction,LWLock:WALWrite,0.15
+pgbench,SER,0,idle in transaction,IO:WALWrite,0.15
+pgbench,SER,0,idle in transaction,Lock:transactionid,0.12
+pgbench,SER,0,idle in transaction,LWLock:BufferContent,0.12
+pgbench,SER,0,active,LWLock:PredicateLockManager,0.1
+pgbench,SER,0,idle in transaction (aborted),running,0.1
+pgbench,SER,0,idle,LWLock:SerializableXactHash,0.09
+pgbench,SER,0,active,LWLock:LockManager,0.04
+pgbench,SER,0,active,LWLock:ProcArray,0.02
+pgbench,SER,0,active,IO:DataFileExtend,0.01
+pgbench,SER,0,idle in transaction,LWLock:WALInsert,0.01
+pgbench,SER,0,idle,LWLock:PredicateLockManager,0.01
+pgbench,SER,0,active,IPC:ProcArrayGroupUpdate,0.01
+pgbench,RR,0,active,Lock:tuple,46.44
+pgbench,RR,0,idle,Client:ClientRead,12.01
+pgbench,RR,0,idle in transaction,Client:ClientRead,10.58
+pgbench,RR,0,idle in transaction (aborted),Client:ClientRead,6.4
+pgbench,RR,0,active,running,3.29
+pgbench,RR,0,active,Client:ClientRead,3.25
+pgbench,RR,0,active,LWLock:WALWrite,2.87
+pgbench,RR,0,active,Lock:transactionid,2.26
+pgbench,RR,0,idle in transaction,running,2.11
+pgbench,RR,0,active,LWLock:LockManager,0.9
+pgbench,RR,0,idle in transaction,Lock:tuple,0.66
+pgbench,RR,0,idle in transaction,LWLock:WALWrite,0.52
+pgbench,RR,0,idle,running,0.51
+pgbench,RR,0,idle in transaction,IO:WALWrite,0.24
+pgbench,RR,0,active,IO:WALWrite,0.24
+pgbench,RR,0,active,LWLock:BufferContent,0.24
+pgbench,RR,0,idle in transaction,Lock:transactionid,0.23
+pgbench,RR,0,idle in transaction (aborted),running,0.22
+pgbench,RR,0,active,LWLock:ProcArray,0.1
+pgbench,RR,0,active,LWLock:WALInsert,0.07
+pgbench,RR,0,idle in transaction,LWLock:LockManager,0.04
+pgbench,RR,0,active,IPC:ProcArrayGroupUpdate,0.03
+pgbench,RR,0,idle in transaction,LWLock:WALInsert,0.02
+pgbench,RR,0,idle in transaction,LWLock:BufferContent,0.01
+pgbench,RR,0,active,LWLock:XactSLRU,0.01
+python,SER,0,active,LWLock:SerializableFinishedList,57.63
+python,SER,0,idle,Client:ClientRead,11.28
+python,SER,0,active,LWLock:BufferContent,6.56
+python,SER,0,active,Lock:tuple,3.69
+python,SER,0,idle in transaction (aborted),Client:ClientRead,2.32
+python,SER,0,idle in transaction,Client:ClientRead,1.9
+python,SER,0,active,running,1.82
+python,SER,0,active,Client:ClientRead,1.76
+python,SER,0,idle in transaction,running,1.13
+python,SER,0,active,Lock:transactionid,0.76
+python,SER,0,active,LWLock:WALWrite,0.74
+python,SER,0,idle,running,0.65
+python,SER,0,active,LWLock:SerializableXactHash,0.39
+python,SER,0,active,LWLock:LockManager,0.29
+python,SER,0,active,IO:WALWrite,0.24
+python,SER,0,idle in transaction (aborted),running,0.19
+python,SER,0,idle in transaction,Lock:transactionid,0.15
+python,SER,0,idle in transaction,LWLock:WALWrite,0.15
+python,SER,0,idle in transaction,IO:WALWrite,0.14
+python,SER,0,idle in transaction,LWLock:SerializableXactHash,0.11
+python,SER,0,idle in transaction,Lock:tuple,0.1
+python,SER,0,idle in transaction,LWLock:BufferContent,0.03
+python,SER,0,active,Timeout:SpinDelay,0.03
+python,SER,0,active,LWLock:PredicateLockManager,0.03
+python,SER,0,idle in transaction,LWLock:SerializableFinishedList,0.02
+python,SER,0,,Client:ClientRead,0.01
+python,SER,0,idle,LWLock:SerializableXactHash,0.01
+python,SER,0,idle in transaction,LWLock:PredicateLockManager,0.01
+python,RR,0,active,Lock:tuple,51.97
+python,RR,0,idle,Client:ClientRead,13.18
+python,RR,0,idle in transaction,Client:ClientRead,6.78
+python,RR,0,active,LWLock:LockManager,2.93
+python,RR,0,active,Client:ClientRead,2.58
+python,RR,0,idle in transaction (aborted),Client:ClientRead,2.54
+python,RR,0,active,running,2.41
+python,RR,0,active,LWLock:WALWrite,2.37
+python,RR,0,active,Lock:transactionid,2.19
+python,RR,0,idle in transaction,running,1.84
+python,RR,0,active,LWLock:XidGen,0.62
+python,RR,0,active,LWLock:BufferContent,0.54
+python,RR,0,idle,running,0.43
+python,RR,0,active,IO:WALWrite,0.4
+python,RR,0,idle in transaction,Lock:tuple,0.36
+python,RR,0,idle in transaction,LWLock:WALWrite,0.33
+python,RR,0,idle in transaction,Lock:transactionid,0.23
+python,RR,0,active,IPC:ProcArrayGroupUpdate,0.23
+python,RR,0,idle in transaction (aborted),running,0.17
+python,RR,0,idle in transaction,IO:WALWrite,0.16
+python,RR,0,active,LWLock:WALInsert,0.07
+python,RR,0,active,LWLock:XactSLRU,0.04
+python,RR,0,idle in transaction,LWLock:BufferContent,0.03
+python,RR,0,active,LWLock:ProcArray,0.03
+python,RR,0,idle in transaction,LWLock:WALInsert,0.02
+pgbench,RR,1,active,Lock:tuple,52.16
+pgbench,RR,1,idle,Client:ClientRead,11.38
+pgbench,RR,1,idle in transaction,Client:ClientRead,8.07
+pgbench,RR,1,idle in transaction (aborted),Client:ClientRead,4.52
+pgbench,RR,1,active,LWLock:WALWrite,3.36
+pgbench,RR,1,active,running,2.86
+pgbench,RR,1,active,Lock:transactionid,2.45
+pgbench,RR,1,active,Client:ClientRead,2.42
+pgbench,RR,1,idle in transaction,running,1.68
+pgbench,RR,1,active,LWLock:LockManager,1.14
+pgbench,RR,1,idle in transaction,Lock:tuple,0.46
+pgbench,RR,1,idle in transaction,LWLock:WALWrite,0.35
+pgbench,RR,1,active,IO:WALWrite,0.35
+pgbench,RR,1,idle,running,0.34
+pgbench,RR,1,active,LWLock:BufferContent,0.2
+pgbench,RR,1,idle in transaction (aborted),running,0.11
+pgbench,RR,1,idle in transaction,Lock:transactionid,0.11
+pgbench,RR,1,idle in transaction,IO:WALWrite,0.09
+pgbench,RR,1,idle in transaction,LWLock:WALInsert,0.04
+pgbench,RR,1,active,LWLock:ProcArray,0.04
+pgbench,RR,1,active,IPC:ProcArrayGroupUpdate,0.03
+pgbench,RR,1,active,IPC:XactGroupUpdate,0.01
+pgbench,RR,1,idle in transaction,LWLock:BufferContent,0.01
+pgbench,RR,1,active,LWLock:WALInsert,0.01
+pgbench,SER,1,active,LWLock:BufferContent,29.32
+pgbench,SER,1,active,Lock:tuple,25.36
+pgbench,SER,1,idle,Client:ClientRead,11.33
+pgbench,SER,1,idle in transaction,Client:ClientRead,6.67
+pgbench,SER,1,idle in transaction (aborted),Client:ClientRead,3.56
+pgbench,SER,1,active,LWLock:SerializableXactHash,3.04
+pgbench,SER,1,active,running,2.98
+pgbench,SER,1,active,Client:ClientRead,2.32
+pgbench,SER,1,active,LWLock:SerializableFinishedList,1.58
+pgbench,SER,1,idle in transaction,running,1.38
+pgbench,SER,1,active,Lock:transactionid,1.15
+pgbench,SER,1,active,LWLock:WALWrite,1.13
+pgbench,SER,1,idle in transaction,LWLock:SerializableXactHash,0.59
+pgbench,SER,1,idle,running,0.41
+pgbench,SER,1,active,IO:WALWrite,0.23
+pgbench,SER,1,idle in transaction (aborted),running,0.21
+pgbench,SER,1,idle in transaction,LWLock:BufferContent,0.2
+pgbench,SER,1,idle in transaction,IO:WALWrite,0.16
+pgbench,SER,1,idle in transaction,LWLock:WALWrite,0.16
+pgbench,SER,1,idle in transaction,Lock:tuple,0.15
+pgbench,SER,1,active,LWLock:PredicateLockManager,0.13
+pgbench,SER,1,idle,LWLock:SerializableXactHash,0.08
+pgbench,SER,1,idle in transaction,Lock:transactionid,0.07
+pgbench,SER,1,idle in transaction,LWLock:PredicateLockManager,0.07
+pgbench,SER,1,active,LWLock:LockManager,0.03
+pgbench,SER,1,active,IO:DataFileExtend,0.02
+pgbench,SER,1,active,Lock:extend,0.02
+pgbench,SER,1,idle in transaction (aborted),LWLock:SerializableXactHash,0.01
+pgbench,SER,1,idle in transaction,LWLock:SerializableFinishedList,0.01
+pgbench,SER,1,active,LWLock:ProcArray,0.01
+pgbench,SER,1,active,LWLock:WALInsert,0.01
+python,RR,1,active,Lock:tuple,58.64
+python,RR,1,idle,Client:ClientRead,12.85
+python,RR,1,idle in transaction,Client:ClientRead,4.55
+python,RR,1,active,running,2.84
+python,RR,1,active,Client:ClientRead,2.54
+python,RR,1,active,Lock:transactionid,1.74
+python,RR,1,idle in transaction,running,1.44
+python,RR,1,active,LWLock:WALWrite,1.42
+python,RR,1,idle in transaction (aborted),Client:ClientRead,1.3
+python,RR,1,active,LWLock:LockManager,1.07
+python,RR,1,active,LWLock:BufferContent,1.0
+python,RR,1,idle,running,0.49
+python,RR,1,active,IO:WALWrite,0.3
+python,RR,1,idle in transaction,LWLock:WALWrite,0.27
+python,RR,1,idle in transaction,Lock:tuple,0.2
+python,RR,1,active,LWLock:WALInsert,0.19
+python,RR,1,idle in transaction,IO:WALWrite,0.18
+python,RR,1,idle in transaction,Lock:transactionid,0.13
+python,RR,1,idle in transaction (aborted),running,0.1
+python,RR,1,active,Timeout:SpinDelay,0.07
+python,RR,1,idle in transaction,LWLock:BufferContent,0.03
+python,RR,1,active,LWLock:ProcArray,0.03
+python,RR,1,active,IPC:ProcArrayGroupUpdate,0.02
+python,RR,1,active,LWLock:XactSLRU,0.02
+python,RR,1,idle in transaction,LWLock:WALInsert,0.01
+python,RR,1,active,IPC:XactGroupUpdate,0.01
+python,SER,1,active,LWLock:SerializableFinishedList,62.31
+python,SER,1,idle,Client:ClientRead,9.6
+python,SER,1,active,Lock:tuple,4.58
+python,SER,1,idle in transaction,Client:ClientRead,2.78
+python,SER,1,active,LWLock:BufferContent,2.54
+python,SER,1,active,Client:ClientRead,2.44
+python,SER,1,active,running,1.98
+python,SER,1,idle in transaction,running,1.42
+python,SER,1,idle in transaction (aborted),Client:ClientRead,1.28
+python,SER,1,active,Lock:transactionid,0.83
+python,SER,1,active,LWLock:WALWrite,0.71
+python,SER,1,idle,running,0.6
+python,SER,1,active,LWLock:SerializableXactHash,0.41
+python,SER,1,idle in transaction,LWLock:WALWrite,0.29
+python,SER,1,idle in transaction,IO:WALWrite,0.26
+python,SER,1,idle in transaction,Lock:transactionid,0.26
+python,SER,1,idle in transaction (aborted),running,0.25
+python,SER,1,idle in transaction,Lock:tuple,0.22
+python,SER,1,active,IO:WALWrite,0.17
+python,SER,1,idle in transaction,LWLock:SerializableXactHash,0.06
+python,SER,1,idle in transaction,LWLock:BufferContent,0.04
+python,SER,1,active,LWLock:PredicateLockManager,0.02
+python,SER,1,idle,LWLock:PredicateLockManager,0.01
+python,SER,1,idle in transaction,LWLock:WALInsert,0.01
+python,SER,1,active,LWLock:WALInsert,0.01
+python,SER,1,idle,LWLock:SerializableXactHash,0.01
+pgbench,SER,2,active,LWLock:BufferContent,37.59
+pgbench,SER,2,active,Lock:tuple,19.49
+pgbench,SER,2,idle,Client:ClientRead,11.76
+pgbench,SER,2,idle in transaction,Client:ClientRead,6.93
+pgbench,SER,2,idle in transaction (aborted),Client:ClientRead,3.1
+pgbench,SER,2,active,LWLock:SerializableXactHash,2.82
+pgbench,SER,2,active,Client:ClientRead,2.78
+pgbench,SER,2,active,running,2.49
+pgbench,SER,2,active,LWLock:WALWrite,1.64
+pgbench,SER,2,active,Lock:transactionid,1.42
+pgbench,SER,2,idle in transaction,running,1.28
+pgbench,SER,2,active,LWLock:SerializableFinishedList,0.72
+pgbench,SER,2,idle in transaction,LWLock:SerializableXactHash,0.51
+pgbench,SER,2,idle,running,0.31
+pgbench,SER,2,idle in transaction,LWLock:WALWrite,0.23
+pgbench,SER,2,idle in transaction,Lock:tuple,0.22
+pgbench,SER,2,active,IO:WALWrite,0.21
+pgbench,SER,2,idle in transaction,IO:WALWrite,0.21
+pgbench,SER,2,idle in transaction,LWLock:BufferContent,0.2
+pgbench,SER,2,idle in transaction (aborted),running,0.13
+pgbench,SER,2,active,LWLock:PredicateLockManager,0.03
+pgbench,SER,2,idle in transaction,Lock:transactionid,0.02
+pgbench,SER,2,idle,LWLock:BufferContent,0.01
+pgbench,SER,2,idle,LWLock:SerializableXactHash,0.01
+pgbench,SER,2,idle in transaction,LWLock:XidGen,0.01
+pgbench,SER,2,idle in transaction,LWLock:SerializableFinishedList,0.01
+pgbench,SER,2,idle in transaction (aborted),LWLock:SerializableXactHash,0.01
+pgbench,SER,2,active,LWLock:WALInsert,0.01
+pgbench,SER,2,active,LWLock:LockManager,0.01
+pgbench,RR,2,active,Lock:tuple,46.44
+pgbench,RR,2,idle,Client:ClientRead,12.15
+pgbench,RR,2,idle in transaction,Client:ClientRead,8.89
+pgbench,RR,2,idle in transaction (aborted),Client:ClientRead,5.84
+pgbench,RR,2,active,Client:ClientRead,3.64
+pgbench,RR,2,active,running,3.35
+pgbench,RR,2,active,LWLock:WALWrite,2.97
+pgbench,RR,2,active,Lock:transactionid,2.44
+pgbench,RR,2,idle in transaction,running,2.2
+pgbench,RR,2,active,LWLock:LockManager,1.84
+pgbench,RR,2,active,LWLock:BufferContent,1.03
+pgbench,RR,2,idle in transaction,Lock:tuple,0.66
+pgbench,RR,2,idle,running,0.41
+pgbench,RR,2,idle in transaction,LWLock:WALWrite,0.37
+pgbench,RR,2,active,IO:WALWrite,0.24
+pgbench,RR,2,idle in transaction,IO:WALWrite,0.19
+pgbench,RR,2,idle in transaction (aborted),running,0.13
+pgbench,RR,2,idle in transaction,Lock:transactionid,0.11
+pgbench,RR,2,active,LWLock:XactSLRU,0.07
+pgbench,RR,2,active,LWLock:ProcArray,0.04
+pgbench,RR,2,active,LWLock:WALInsert,0.04
+pgbench,RR,2,active,IPC:XactGroupUpdate,0.03
+pgbench,RR,2,idle in transaction,LWLock:BufferContent,0.03
+pgbench,RR,2,idle in transaction,LWLock:WALInsert,0.02
+pgbench,RR,2,active,IPC:ProcArrayGroupUpdate,0.02
+pgbench,RR,2,idle in transaction,LWLock:LockManager,0.01
+python,SER,2,active,LWLock:SerializableFinishedList,58.59
+python,SER,2,idle,Client:ClientRead,10.0
+python,SER,2,active,LWLock:BufferContent,4.95
+python,SER,2,active,Lock:tuple,4.06
+python,SER,2,active,running,3.56
+python,SER,2,idle in transaction,Client:ClientRead,2.36
+python,SER,2,active,Client:ClientRead,2.27
+python,SER,2,idle in transaction,running,1.39
+python,SER,2,idle in transaction (aborted),Client:ClientRead,1.08
+python,SER,2,active,LWLock:WALWrite,1.05
+python,SER,2,active,Lock:transactionid,1.0
+python,SER,2,idle,running,0.59
+python,SER,2,active,LWLock:SerializableXactHash,0.49
+python,SER,2,active,IO:WALWrite,0.19
+python,SER,2,idle in transaction (aborted),running,0.19
+python,SER,2,idle in transaction,IO:WALWrite,0.17
+python,SER,2,idle in transaction,Lock:tuple,0.16
+python,SER,2,idle in transaction,Lock:transactionid,0.16
+python,SER,2,idle in transaction,LWLock:WALWrite,0.12
+python,SER,2,idle in transaction,LWLock:SerializableXactHash,0.07
+python,SER,2,active,LWLock:PredicateLockManager,0.04
+python,SER,2,idle in transaction,LWLock:BufferContent,0.03
+python,SER,2,idle,LWLock:SerializableXactHash,0.03
+python,SER,2,active,IO:DataFileExtend,0.01
+python,SER,2,idle,Lock:tuple,0.01
+python,SER,2,idle in transaction,LWLock:SerializableFinishedList,0.01
+python,SER,2,idle in transaction (aborted),LWLock:SerializableXactHash,0.01
+python,SER,2,active,LWLock:ProcArray,0.01
+python,RR,2,active,Lock:tuple,54.59
+python,RR,2,idle,Client:ClientRead,11.04
+python,RR,2,idle in transaction,Client:ClientRead,6.35
+python,RR,2,active,LWLock:LockManager,4.23
+python,RR,2,active,running,2.87
+python,RR,2,idle in transaction (aborted),Client:ClientRead,2.36
+python,RR,2,active,Client:ClientRead,2.34
+python,RR,2,active,Lock:transactionid,1.75
+python,RR,2,idle in transaction,running,1.68
+python,RR,2,active,LWLock:WALWrite,1.5
+python,RR,2,idle,running,0.62
+python,RR,2,active,LWLock:BufferContent,0.58
+python,RR,2,idle in transaction,LWLock:WALWrite,0.45
+python,RR,2,idle in transaction,Lock:tuple,0.29
+python,RR,2,active,IO:WALWrite,0.29
+python,RR,2,idle in transaction,IO:WALWrite,0.23
+python,RR,2,idle in transaction,Lock:transactionid,0.22
+python,RR,2,idle in transaction (aborted),running,0.19
+python,RR,2,active,Lock:extend,0.15
+python,RR,2,active,LWLock:WALInsert,0.15
+python,RR,2,active,LWLock:XidGen,0.06
+python,RR,2,active,LWLock:ProcArray,0.04
+python,RR,2,idle in transaction,LWLock:BufferContent,0.03
+python,RR,2,active,IPC:ProcArrayGroupUpdate,0.03
+python,RR,2,active,LWLock:XactSLRU,0.02
+python,RR,2,active,IO:DataFileExtend,0.01
+python,RR,2,idle,Lock:transactionid,0.01
+python,RR,2,active,IPC:XactGroupUpdate,0.01
+python,RR,2,idle in transaction,LWLock:WALInsert,0.01

@@ -1,11 +1,14 @@
 """Tests run against a live PostgreSQL (see README)."""
 import random
+import threading
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from isobench import anomalies, db, txn
 from isobench.runner import Bench, make_spec, summarize
+from isobench.txn import COMMITTED, SOLD_OUT
 
 
 @pytest.fixture(scope="module")
@@ -113,3 +116,135 @@ def test_scarce_stock_is_sold_exactly_once(bench, kw):
 def test_read_committed_rmw_loses_updates(bench):
     r = bench.run(isolation="RC", threads=20, batch=2000)
     assert r["orders"] == 2000 and r["lost_updates"] > 0
+
+
+# ---- abort classification ----
+
+@pytest.mark.parametrize("state, message, cause", [
+    ("40001", "could not serialize access due to concurrent update", txn.WW),
+    ("40001", "could not serialize access due to concurrent delete", txn.WW),
+    ("40001", "could not serialize access due to read/write dependencies "
+              "among transactions", txn.RW),
+    ("40P01", "deadlock detected", txn.DEADLOCK),
+    ("40001", "some future concurrent message", txn.UNKNOWN),
+    ("40001", None, txn.UNKNOWN),
+])
+def test_abort_cause_is_explicit(state, message, cause):
+    diag = SimpleNamespace(sqlstate=state, message_primary=message)
+    assert txn.abort_cause(SimpleNamespace(diag=diag)) == cause
+
+
+def test_real_delete_conflict_and_deadlock_are_classified(admin):
+    db.load_inventory(admin, 2)
+    a, b = db.connect("SER"), db.connect("SER")
+    ca, cb = a.cursor(), b.cursor()
+    cb.execute("SELECT 1 FROM inventory WHERE product_id=1001")
+    ca.execute("DELETE FROM inventory WHERE product_id=1001 AND bucket_id=0")
+    a.commit()
+    with pytest.raises(txn.errors.SerializationFailure) as e:
+        cb.execute("UPDATE inventory SET stock=1 WHERE product_id=1001 "
+                   "AND bucket_id=0")
+    assert txn.abort_cause(e.value) == txn.WW
+    a.close(); b.close()
+
+    db.load_inventory(admin, 2)
+    a, b = db.connect("RC"), db.connect("RC")
+    ca, cb = a.cursor(), b.cursor()
+    w = "UPDATE inventory SET stock=1 WHERE product_id=1001 AND bucket_id=%s"
+    ca.execute(w, (0,)); cb.execute(w, (1,))
+    caught = []
+
+    def cross(conn, cur, bucket):
+        try:
+            cur.execute(w, (bucket,))
+        except txn.errors.DeadlockDetected as exc:
+            caught.append(txn.abort_cause(exc))
+        conn.rollback()
+    ts = [threading.Thread(target=cross, args=x) for x in ((a, ca, 1), (b, cb, 0))]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    a.close(); b.close()
+    assert caught == [txn.DEADLOCK]
+
+
+# ---- competition for the last unit ----
+
+class FirstBucket(random.Random):
+    """Always starts at bucket 0, so the empty-bucket fallback is exercised."""
+    def randrange(self, *a):
+        return 0
+
+
+@pytest.mark.parametrize("level", ["RR", "SER"])
+@pytest.mark.parametrize("k, last", [(1, 0), (10, 0), (10, 7)])
+def test_two_buyers_one_last_unit(admin, monkeypatch, level, k, last):
+    """Both buyers read the last unit before either writes. Exactly one commits,
+    the other aborts with a row conflict, and its retry reports sold out."""
+    db.load_inventory(admin, k, hot_stock=0)
+    with admin.cursor() as cur:
+        cur.execute("UPDATE inventory SET stock=1 WHERE product_id=1001 "
+                    "AND bucket_id=%s", (last,))
+    barrier = threading.Barrier(2, timeout=10)
+    monkeypatch.setattr(txn.time, "sleep", lambda s: barrier.wait())
+    conns = [db.connect(level) for _ in range(2)]
+    first = [None, None]
+
+    def buy(i, think):
+        return txn.purchase(conns[i], conns[i].cursor(), FirstBucket(i), 1001, k,
+                            "rmw", i, think)
+
+    def attempt(i):
+        try:
+            first[i] = buy(i, 1)
+        except txn.errors.SerializationFailure as exc:
+            conns[i].rollback()
+            first[i] = txn.abort_cause(exc) + 100
+    ts = [threading.Thread(target=attempt, args=(i,)) for i in range(2)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert sorted(first) == [COMMITTED, txn.WW + 100]
+    loser = first.index(txn.WW + 100)
+    assert buy(loser, 0) == SOLD_OUT
+    with admin.cursor() as cur:
+        cur.execute("SELECT count(*) FROM orders"); assert cur.fetchone()[0] == 1
+        cur.execute("SELECT sum(stock), min(stock) FROM inventory "
+                    "WHERE product_id=1001"); assert cur.fetchone() == (0, 0)
+    [c.close() for c in conns]
+
+
+@pytest.mark.parametrize("k", [1, 10])
+@pytest.mark.parametrize("retry", ["naive", "backoff"])
+def test_last_unit_race_repeated(bench, k, retry):
+    """20 clients race for 1 unit per hot product, 15 times."""
+    for seed in range(15):
+        r = bench.run(threads=20, batch=200, hot_stock=1, hot_fraction=1.0,
+                      buckets=k, retry=retry, seed=seed)
+        assert (r["orders"], r["acked_commits"], r["sold_out"]) == (5, 5, 195)
+        assert r["lost_updates"] == r["oversold"] == r["negative_products"] == 0
+        assert r["aborts_unknown"] == 0
+
+
+# ---- physical layout claim ----
+
+def leaf_pages(admin, k):
+    """Index leaf page -> set of hot products that have an entry on it."""
+    db.load_inventory(admin, k)
+    pages = {}
+    with admin.cursor() as cur:
+        cur.execute("CREATE EXTENSION IF NOT EXISTS pageinspect")
+        cur.execute("SELECT pg_relation_size('inventory_pkey')/8192")
+        for blk in range(1, cur.fetchone()[0]):
+            cur.execute("SELECT type FROM bt_page_stats('inventory_pkey', %s)", (blk,))
+            if cur.fetchone()[0] != "l":
+                continue
+            cur.execute("SELECT i.product_id FROM bt_page_items('inventory_pkey', %s) t "
+                        "JOIN inventory i ON i.ctid = t.htid", (blk,))
+            hot = {r[0] for r in cur.fetchall()} & txn.HOT_SET
+            if hot:
+                pages[blk] = hot
+    return pages
+
+
+@pytest.mark.parametrize("k", [1, 10, 50])
+def test_hot_products_use_separate_index_leaves(admin, k):
+    pages = leaf_pages(admin, k)
+    assert all(len(hot) == 1 for hot in pages.values())
+    assert set().union(*pages.values()) == txn.HOT_SET

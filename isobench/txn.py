@@ -8,7 +8,7 @@ from .db import HOT_IDS, N_PRODUCTS
 HOT_SET = frozenset(HOT_IDS)
 
 COMMITTED, SOLD_OUT, FAILED = 0, 1, 2
-WW, RW, DEADLOCK = 0, 1, 2  # abort causes
+WW, RW, DEADLOCK, UNKNOWN = 0, 1, 2, 3  # abort causes
 
 Q_READ = "SELECT stock FROM inventory WHERE product_id=%s AND bucket_id=%s"
 Q_READ_LOCK = Q_READ + " FOR UPDATE"
@@ -74,11 +74,22 @@ def purchase(conn, cur, rng, pid, buckets, mode, worker_id, think_s=0.0):
     return COMMITTED
 
 
+# Exact (sqlstate, primary message) pairs raised by PostgreSQL 16 with
+# lc_messages = C. Anything else is counted as UNKNOWN, never guessed.
+_NO_ACCESS = "could not serialize access due to "
+KNOWN_ABORTS = {
+    ("40001", _NO_ACCESS + "concurrent update"): WW,
+    ("40001", _NO_ACCESS + "concurrent delete"): WW,
+    ("40001", _NO_ACCESS + "read/write dependencies among transactions"): RW,
+    ("40P01", "deadlock detected"): DEADLOCK,
+}
+
+
 def abort_cause(exc):
-    """Both conflict types use SQLSTATE 40001; only the message differs."""
-    if isinstance(exc, errors.DeadlockDetected):
-        return DEADLOCK
-    return WW if "concurrent" in str(exc) else RW
+    """Row conflicts and SSI conflicts share SQLSTATE 40001; only the primary
+    message tells them apart."""
+    return KNOWN_ABORTS.get((exc.diag.sqlstate, exc.diag.message_primary),
+                            UNKNOWN)
 
 
 def backoff_delay(rng, attempt, base_s, cap_s):
@@ -89,7 +100,7 @@ def backoff_delay(rng, attempt, base_s, cap_s):
 def run_request(conn, cur, rng, spec, worker_id, on_abort, pid=None):
     """Execute one customer request under the retry policy of the spec.
 
-    Returns (outcome, attempts). on_abort(cause) is called for every abort.
+    Returns (outcome, attempts). on_abort(exc) is called for every abort.
     """
     if pid is None:
         pid = pick_product(rng, spec["hot_fraction"])
@@ -101,7 +112,7 @@ def run_request(conn, cur, rng, spec, worker_id, on_abort, pid=None):
                              worker_id, spec["think_ms"] / 1000), attempt)
         except (errors.SerializationFailure, errors.DeadlockDetected) as exc:
             conn.rollback()
-            on_abort(abort_cause(exc))
+            on_abort(exc)
         if spec["retry"] == "none" or attempt >= spec["max_attempts"]:
             return FAILED, attempt
         if spec["retry"] == "backoff":
