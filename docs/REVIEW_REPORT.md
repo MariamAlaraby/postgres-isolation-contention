@@ -186,8 +186,8 @@ The planning notes predicted results that the measurements do not support:
 ## 7. Limitations
 
 1. Server and clients share one 4-core laptop, so they compete for CPU. Relative
-   results matter more than absolute ones. Short runs on an idle machine were up to about 45%
-   faster than the same cases in the two-hour plan.
+   results matter more than absolute ones. A 2 s smoke run on a rested machine was
+   35 to 50% faster than the two-hour plan for most methods (RC 80%, naive retry 0%).
 2. Local connections have almost no network delay. Section 4.3 covers this only in part.
 3. Five repetitions give wide intervals for some points. One RC run at 50 clients was
    much slower (2,788 against 5,677 to 6,453 tx/s). It was kept, so RC against the other
